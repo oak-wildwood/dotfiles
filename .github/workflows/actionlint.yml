@@ -1,0 +1,24 @@
+name: Lint workflows
+
+# This repo has no build or tests, so Dependabot's action bumps get checked
+# here instead: actionlint catches a renamed input, a removed output or a
+# broken expression in the workflows before the bump merges.
+on:
+  pull_request:
+    paths: [".github/**"]
+  push:
+    branches: [main]
+    paths: [".github/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: actionlint
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
