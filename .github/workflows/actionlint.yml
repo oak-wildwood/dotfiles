@@ -1,0 +1,33 @@
+name: Lint workflows
+
+# This repo has no build or tests, so this is the check on Dependabot's action
+# bumps. actionlint catches broken syntax and expressions everywhere, but it
+# only knows the inputs and outputs of popular actions such as actions/checkout.
+# It can't check this owner's own actions (oak-wildwood/flytrap, gh-repo-init's
+# reusable workflows), so read those bumps' release notes before merging.
+on:
+  pull_request:
+    paths: [".github/**"]
+  push:
+    branches: [main]
+    paths: [".github/**"]
+
+permissions:
+  contents: read
+
+# A newer push to the same PR cancels the run still going, so a burst of
+# pushes costs one run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: actionlint
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
