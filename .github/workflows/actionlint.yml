@@ -13,9 +13,16 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same PR cancels the run still going, so a burst of
+# pushes costs one run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   actionlint:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
       - name: actionlint
